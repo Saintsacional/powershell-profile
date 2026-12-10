@@ -13,6 +13,23 @@ _BERSERK_GOLD=$'\033[33m'
 _BERSERK_DIM=$'\033[90m'
 _BERSERK_RESET=$'\033[0m'
 
+# Keep `ls --color` in the same palette. Replace its default blue foregrounds
+# with red and green directory backgrounds with orange.
+_berserk_ls_colors=''
+IFS=: read -r -a _berserk_ls_entries <<< "${LS_COLORS:-}"
+for _berserk_ls_entry in "${_berserk_ls_entries[@]}"; do
+    case ${_berserk_ls_entry%%=*} in
+        di|ow|tw|st|ln|or|mi|ex) continue ;;
+    esac
+    [[ -n $_berserk_ls_entry ]] && _berserk_ls_colors="${_berserk_ls_colors:+${_berserk_ls_colors}:}${_berserk_ls_entry}"
+done
+_BERSERK_ORANGE='38;2;255;165;0'
+_BERSERK_RED_LS='01;31'
+_BERSERK_RED_ON_ORANGE='1;38;2;128;0;0;48;2;255;165;0'
+_berserk_ls_overrides="di=${_BERSERK_RED_LS}:ow=${_BERSERK_RED_ON_ORANGE}:tw=${_BERSERK_RED_ON_ORANGE}:st=${_BERSERK_RED_ON_ORANGE}:ln=${_BERSERK_RED_LS}:or=${_BERSERK_RED_LS}:mi=${_BERSERK_RED_LS}:ex=${_BERSERK_ORANGE}"
+export LS_COLORS="${_berserk_ls_colors:+${_berserk_ls_colors}:}${_berserk_ls_overrides}"
+unset _berserk_ls_colors _berserk_ls_entries _berserk_ls_entry _berserk_ls_overrides _BERSERK_ORANGE _BERSERK_RED_LS _BERSERK_RED_ON_ORANGE
+
 # Read-only, quick status for each prompt: skip untracked scans and submodules.
 __berserk_update_prompt() {
     local cwd root git_status header branch status_rows line code
