@@ -1,7 +1,19 @@
-﻿# Git-aware PowerShell profile (Windows PowerShell 5.1+)
+﻿# Git-aware PowerShell 7 profile
 # Uses the git CLI; no modules required.
 
 Set-Location -LiteralPath 'C:\workspace'
+
+# PowerShell 7's native file-listing colors are blue/green by default. Change those
+# accents to the prompt's red/orange Berserk palette. PowerShell 5.1 has no PSStyle.
+$style = Get-Variable -Name PSStyle -ValueOnly -ErrorAction SilentlyContinue
+if ($style) {
+    $orange = $style.Foreground.FromRgb(255, 165, 0)
+    $style.FileInfo.Directory = $style.Foreground.Red
+    $style.FileInfo.SymbolicLink = $style.Foreground.BrightRed
+    $style.FileInfo.Executable = $style.Foreground.Red
+    $style.Formatting.TableHeader = $orange
+    $style.Formatting.CustomTableHeaderLabel = $orange
+}
 
 $global:GitPromptShowSubmodules = $true
 
